@@ -2,8 +2,9 @@ const express = require('express')
 
 const app = express();
 
-// GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD
+// CREATE, READ, UPDATE, DELETE
 
+// GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD
 app.get('/about', (req, res) => {
     fetch('https://jsonplaceholder.typicode.com/todos/')
       .then(response => response.json())
@@ -30,6 +31,31 @@ app.delete('/', (req, res) => {
 app.patch('/', (req, res) => {
   res.send('You tried to patch something!');
 });
+
+
+// In-memory data store for demonstration
+let users = [
+  { id: 1, name: 'Alice', email: 'alice@example.com' },
+  { id: 2, name: 'Bob', email: 'bob@example.com' },
+];
+
+app.get('/api/users', (req, res) => {
+  res.json(users); // res.json() sends a JSON response
+});
+
+app.get('/api/users/1', (req, res) => {
+  res.json(users[0]); // res.json() sends a JSON response
+});
+
+// app.post('/api/users', (req, res) => {
+//   // const data = req.body;
+//   // data["email"]
+//   // data["password"]
+//   const { name, email } = req.body;
+//   const newUser = { id: users.length + 1, name, email };
+//   users.push(newUser);
+//   res.status(201).json(users);
+// });
 
 app.listen(53000, () => {
   console.log('app listening on port 53000!');
