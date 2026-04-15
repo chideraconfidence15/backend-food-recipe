@@ -2,6 +2,8 @@ const express = require('express')
 
 const app = express();
 
+app.use(express.json()); // Middleware to parse JSON bodies
+
 // CREATE, READ, UPDATE, DELETE
 
 // GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD
@@ -43,19 +45,37 @@ app.get('/api/users', (req, res) => {
   res.json(users); // res.json() sends a JSON response
 });
 
-app.get('/api/users/1', (req, res) => {
-  res.json(users[0]); // res.json() sends a JSON response
+app.get('/api/users/:asiwaju', (req, res) => {
+  const userId = req.params.asiwaju;
+  console.log(userId)
+
+  res.json(users[userId]);
 });
 
-// app.post('/api/users', (req, res) => {
-//   // const data = req.body;
-//   // data["email"]
-//   // data["password"]
-//   const { name, email } = req.body;
-//   const newUser = { id: users.length + 1, name, email };
-//   users.push(newUser);
-//   res.status(201).json(users);
-// });
+app.put('/api/users/:asiwaju', (req, res) => {
+  const userId = req.params.asiwaju;
+  const { name, email } = req.body;
+
+  users[userId] = { id: userId, name: req.body.name, email: req.body.email };
+  
+  res.json(users);
+});
+
+app.delete('/api/users/:asiwaju', (req, res) => {
+  const userId = req.params.asiwaju;
+
+  console.log(users.splice(userId, 1))
+
+  res.json(users);
+});
+
+app.post('/api/users', (req, res) => {
+  const { name, email } = req.body;
+  
+  const newUser = { id: users.length + 1, name: req.body.name, email: req.body.email };
+  users.push(newUser);
+  res.status(201).json(users);
+});
 
 app.listen(53000, () => {
   console.log('app listening on port 53000!');
