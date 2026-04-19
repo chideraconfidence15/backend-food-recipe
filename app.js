@@ -6,75 +6,122 @@ app.use(express.json()); // Middleware to parse JSON bodies
 
 // CREATE, READ, UPDATE, DELETE
 
-// GET, POST, PUT, DELETE, PATCH, OPTIONS, HEAD
-app.get('/about', (req, res) => {
-    fetch('https://jsonplaceholder.typicode.com/todos/')
-      .then(response => response.json())
-      .then(json => res.json(json))
-
-});
-
-app.post('/about', (req, res) => {
-  res.send('This is the about page!');
-});
-
-app.post('/', (req, res) => {
-  res.send('You tried to create something!');
-});
-
-app.put('/', (req, res) => {
-  res.send('You tried to update something!');
-});
-
-app.delete('/', (req, res) => {
-  res.send('You tried to delete something!');
-});
-
-app.patch('/', (req, res) => {
-  res.send('You tried to patch something!');
-});
-
-
 // In-memory data store for demonstration
-let users = [
-  { id: 1, name: 'Alice', email: 'alice@example.com' },
-  { id: 2, name: 'Bob', email: 'bob@example.com' },
-];
+let recipes = [
+  { 
+    id: 1,
+    dish: 'jollof rice',
+    ingredients: [
+      { name: 'rice', quantity: '2 cups' },
+      { name: 'tomatoes', quantity: '3' },
+      { name: 'onions', quantity: '1' },
+    ],
+    prepTime: '30 minutes',
+    "difficulty": "Easy", 
+  },
+    { 
+    id: 2,
+    dish: 'beans and plantain',
+    ingredients: [
+      { name: 'beans', quantity: '2 cups' },
+      { name: 'plantain', quantity: '2' },
+      { name: 'onions', quantity: '1' },
+      { name: 'fresh pepper', quantity: '10psc' },
+      { name: 'oil', quantity: '1/2 cup' },
+      { name: 'salt', quantity: 'to taste' }, 
+      { name: 'crayfish', quantity: '1 tsp' },
+    ],
+    prepTime: '45 minutes',
+    "difficulty": "Easy", 
+  },
+    { 
+    id: 3,
+    dish: 'moi-moi',
+    ingredients: [
+      { name: 'beans', quantity: '2 cups' },
+      { name: 'tomatoes', quantity: '3' },
+      { name: 'onions', quantity: '2' },
+      { name: 'oil', quantity: '1 cup' },
+      { name: 'salt', quantity: 'to taste' }, 
+      { name: 'crayfish', quantity: '3 tsp' },
+      { name: 'fresh pepper', quantity: '10psc' },
 
-app.get('/api/users', (req, res) => {
-  res.json(users); // res.json() sends a JSON response
+    ],
+    prepTime: '50 minutes',
+    "difficulty": "Easy", 
+  },
+    { 
+    id: 4,
+    dish: 'fried rice',
+    ingredients: [
+      { name: 'rice', quantity: '2 cups' },
+      { name: 'tumeric or curry', quantity: '1 tsp' },
+      { name: 'onions', quantity: '1' },
+      { name: 'oil', quantity: '1 cup' },
+      { name: 'salt', quantity: 'to taste' }, 
+      { name: 'crayfish', quantity: '3 tsp' },
+      { name: 'fresh pepper', quantity: '10psc' },
+      { name: 'carrot', quantity: '10 psc' },
+      { name: 'green beans', quantity: '15 pcs' }, 
+      { name: 'green pea', quantity: 'i cup' },
+      { name: 'chicken', quantity: '1/2 kg' },
+    ],
+    prepTime: '45 minutes',
+    "difficulty": "Easy", 
+  },
+    { 
+    id: 4,
+    dish: 'pap',
+    ingredients: [
+      { name: 'corn', quantity: '5 cups' },
+      { name: 'millet', quantity: '3 cups' },
+      { name: 'guinea corn', quantity: '3 cups' },
+      { name: 'ginger', quantity: '3 pcs' }
+    ],
+    prepTime: '5 minutes',
+    "difficulty": "Easy", 
+  },
+ ]
+
+app.get('/api/recipes', (req, res) => {
+  res.json(recipes); // res.json() sends a JSON response
 });
 
-app.get('/api/users/:asiwaju', (req, res) => {
-  const userId = req.params.asiwaju;
-  console.log(userId)
+app.get('/api/recipes/:id', (req, res) => {
+  const recipeId = req.params.id;
 
-  res.json(users[userId]);
+  res.json(recipes.find(recipe => recipe.id === parseInt(recipeId)));
 });
 
-app.put('/api/users/:asiwaju', (req, res) => {
-  const userId = req.params.asiwaju;
-  const { name, email } = req.body;
+app.put('/api/recipes/:id', (req, res) => {
+  const recipeId = req.params.id;
+  const { dish, ingredients, prepTime, difficulty } = req.body;
 
-  users[userId] = { id: userId, name: req.body.name, email: req.body.email };
-  
-  res.json(users);
+  const recipeIndex = recipes.findIndex(recipe => recipe.id === parseInt(recipeId));
+  if (recipeIndex !== -1) {
+    recipes[recipeIndex] = { ...recipes[recipeIndex], id: recipeId, ...req.body };
+  }
+
+  res.json(recipes);
 });
 
-app.delete('/api/users/:asiwaju', (req, res) => {
-  const userId = req.params.asiwaju;
+app.delete('/api/recipes/:id', (req, res) => {
+  const recipeId = req.params.id;
 
-  console.log(users.splice(userId, 1))
+  const recipeIndex = recipes.findIndex(recipe => recipe.id === parseInt(recipeId));
+  if (recipeIndex !== -1) {
+    recipes.splice(recipeIndex, 1);
+  }
 
-  res.json(users);
+  res.json(recipes);
 });
 
-app.post('/api/users', (req, res) => {
-  const { name, email } = req.body;
-  
-  const newUser = { id: users.length + 1, name: req.body.name, email: req.body.email };
-  users.push(newUser);
-  res.status(201).json(users);
+app.post('/api/recipes', (req, res) => {
+  const { dish, ingredients, prepTime, difficulty } = req.body;
+
+  const newRecipe = { id: recipes.length + 1, dish, ingredients, prepTime, difficulty };
+  recipes.push(newRecipe);
+  res.status(201).json(recipes);
 });
 
 app.listen(53000, () => {
